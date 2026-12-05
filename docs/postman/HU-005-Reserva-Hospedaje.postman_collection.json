@@ -1,0 +1,219 @@
+{
+  "info": {
+    "name": "Paraíso Turístico — HU-003 y HU-005",
+    "description": "Colección para iniciar sesión y probar la creación de reservas de hospedaje.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "tokenCliente",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "idUnidad",
+      "value": "51"
+    },
+    {
+      "key": "fechaEntrada",
+      "value": "2026-11-10"
+    },
+    {
+      "key": "fechaSalida",
+      "value": "2026-11-12"
+    }
+  ],
+  "item": [
+    {
+      "name": "HU-003 · Login cliente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const cuerpo = pm.response.json();",
+              "pm.test('Contrato correcto', function () {",
+              "  pm.expect(cuerpo).to.have.all.keys('mensaje', 'data', 'success');",
+              "  pm.expect(cuerpo.success).to.eql(true);",
+              "});",
+              "pm.collectionVariables.set('tokenCliente', cuerpo.data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"leidycamaron19@gmail.com\",\n  \"contrasena\": \"leidy!2026\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "HU-003 · Login administrador",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const cuerpo = pm.response.json();",
+              "pm.collectionVariables.set('tokenAdmin', cuerpo.data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@paraiso.com\",\n  \"contrasena\": \"admin!2026\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "HU-005 · Crear reserva de hospedaje",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "const cuerpo = pm.response.json();",
+              "pm.test('Mensaje exacto', function () {",
+              "  pm.expect(cuerpo.mensaje).to.eql('Reserva de hospedaje creada');",
+              "});",
+              "pm.test('Contrato correcto', function () {",
+              "  pm.expect(cuerpo).to.have.all.keys('mensaje', 'data', 'success');",
+              "  pm.expect(cuerpo.data).to.have.all.keys('idReserva', 'estado', 'noches', 'total', 'moneda', 'venceEn');",
+              "  pm.expect(cuerpo.data.noches).to.eql(2);",
+              "  pm.expect(cuerpo.data.total).to.eql(360000);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idUnidad\": {{idUnidad}},\n  \"fechaEntrada\": \"{{fechaEntrada}}\",\n  \"fechaSalida\": \"{{fechaSalida}}\",\n  \"huespedes\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas/hospedaje",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reservas", "hospedaje"]
+        }
+      }
+    },
+    {
+      "name": "HU-005 · Reserva sin token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Mensaje de seguridad', function () {",
+              "  pm.expect(pm.response.json().mensaje).to.eql('No autenticado');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idUnidad\": 51,\n  \"fechaEntrada\": \"2026-11-10\",\n  \"fechaSalida\": \"2026-11-12\",\n  \"huespedes\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas/hospedaje",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reservas", "hospedaje"]
+        }
+      }
+    },
+    {
+      "name": "HU-002 · Listar proveedores (admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Lista disponible', function () {",
+              "  pm.expect(pm.response.json().data).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admin/proveedores",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admin", "proveedores"]
+        }
+      }
+    }
+  ]
+}
