@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
 from app.api.auth import router as auth_router
+from app.api.hospedajes import router as hospedajes_router
 from app.api.proveedor import router as proveedor_router
 from app.api.reservas import router as reservas_router
 from app.core.database import Base, motor
@@ -36,6 +37,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(hospedajes_router)
 app.include_router(proveedor_router)
 app.include_router(reservas_router)
 

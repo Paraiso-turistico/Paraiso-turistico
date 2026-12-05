@@ -54,6 +54,7 @@ También se cargan datos demo para poder probar las historias.
 |---|---|---|
 | HU-002 Registrar proveedor | `POST /api/v1/admin/proveedores` | Implementada |
 | HU-003 Iniciar sesión | `POST /api/v1/auth/login` | Implementada |
+| HU-004 Consultar disponibilidad | `GET /api/v1/hospedajes/disponibilidad` | Implementada |
 | HU-005 Crear reserva de hospedaje | `POST /api/v1/reservas/hospedaje` | Implementada |
 
 ### HU-003 — Iniciar sesión
@@ -70,6 +71,28 @@ Content-Type: application/json
 
 El token devuelto se usa como `Authorization: Bearer <token>` en las
 demás historias. Vence a los 3600 segundos.
+
+### HU-004 — Consultar disponibilidad de hospedaje
+
+Endpoint público (no requiere token):
+
+```http
+GET /api/v1/hospedajes/disponibilidad?ciudad=Bucaramanga&fechaEntrada=2026-11-10&fechaSalida=2026-11-12&huespedes=2
+```
+
+Devuelve las unidades publicadas y activas con capacidad suficiente para
+el periodo. El periodo se maneja como `[entrada, salida)`, por lo que se
+permite entrar el día en que otro huésped sale. Si no hay coincidencias
+responde `200` con `resultados: []`. La consulta no bloquea recursos ni
+modifica reservas.
+
+Datos demo:
+
+| Unidad | Hospedaje | Ciudad | Capacidad | Precio/noche |
+|---|---|---|---|---|
+| 51 | Hotel del Parque | Bucaramanga | 2 | $180.000 |
+| 52 | Cabañas del Río | Floridablanca | 4 | $250.000 |
+| 53 | Cabañas del Río | Floridablanca | 1 | $120.000 |
 
 ### HU-005 — Crear reserva de hospedaje
 
@@ -96,9 +119,11 @@ se obtiene del token, nunca del cuerpo de la petición.
 pytest -q
 ```
 
-Las pruebas cubren login, creación exitosa de reserva, cruce de fechas,
-capacidad, datos inválidos, falta de token, rol incorrecto y concurrencia.
-Usan una base temporal, por lo que no modifican `paraiso.db`.
+Las pruebas cubren login, consulta de disponibilidad (contrato, filtros,
+capacidad, cruces, retenciones y unidad no publicada), creación exitosa de
+reserva, cruce de fechas, capacidad, datos inválidos, falta de token, rol
+incorrecto y concurrencia. Usan una base temporal, por lo que no modifican
+`paraiso.db`.
 
 ## Variables de entorno
 

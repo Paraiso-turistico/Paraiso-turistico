@@ -8,7 +8,7 @@ instancia) esto evita sobreasignaciones ante solicitudes simultáneas.
 import threading
 
 from sqlalchemy import func, or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import SesionLocal
 from app.domain.excepciones import (
@@ -34,6 +34,7 @@ class HospedajeRepository:
     ) -> list[UnidadHospedaje]:
         consulta = (
             db.query(UnidadHospedaje)
+            .options(joinedload(UnidadHospedaje.hospedaje))
             .join(Hospedaje, UnidadHospedaje.id_hospedaje == Hospedaje.id_hospedaje)
             .filter(
                 UnidadHospedaje.activa.is_(True),
@@ -43,8 +44,43 @@ class HospedajeRepository:
             )
         )
         if ciudad:
-            consulta = consulta.filter(func.lower(Hospedaje.ciudad) == ciudad.strip().lower())
+            consulta = consulta.filter(
+                func.lower(Hospedaje.ciudad) == ciudad.strip().lower()
+            )
         return consulta.order_by(UnidadHospedaje.id_unidad).all()
+
+    def listar_reservas_que_bloquean(
+        self,
+        db: Session,
+        ids_unidades: list[int],
+        fecha_entrada,
+        fecha_salida,
+        ahora_utc,
+    ) -> list[ReservaHospedaje]:
+        """Reservas confirmadas o con retención vigente que cruzan el periodo.
+
+        Es una consulta de solo lectura: una retención vencida deja de
+        bloquear sin necesidad de modificar su estado.
+        """
+        if not ids_unidades:
+            return []
+
+        return (
+            db.query(ReservaHospedaje)
+            .filter(
+                ReservaHospedaje.id_unidad.in_(ids_unidades),
+                ReservaHospedaje.fecha_entrada < fecha_salida,
+                ReservaHospedaje.fecha_salida > fecha_entrada,
+                or_(
+                    ReservaHospedaje.estado == "CONFIRMADA",
+                    (
+                        (ReservaHospedaje.estado == "PENDIENTE_DE_PAGO")
+                        & (ReservaHospedaje.vence_en > ahora_utc)
+                    ),
+                ),
+            )
+            .all()
+        )
 
     def crear_reserva_si_disponible(
         self,

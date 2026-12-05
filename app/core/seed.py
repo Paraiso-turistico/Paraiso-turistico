@@ -14,6 +14,35 @@ CORREO_ADMIN_DEMO = "admin@paraiso.com"
 CLAVE_ADMIN_DEMO = "admin!2026"
 
 
+def _obtener_o_crear_hospedaje(
+    db, *, id_hospedaje, id_proveedor, nombre, ciudad, direccion
+) -> Hospedaje:
+    hospedaje = (
+        db.query(Hospedaje).filter(Hospedaje.nombre == nombre).first()
+    )
+    if hospedaje is None:
+        # Los ids 11 y 12 se usan en los ejemplos de la documentación.
+        hospedaje = (
+            db.query(Hospedaje)
+            .filter(Hospedaje.id_hospedaje == id_hospedaje)
+            .first()
+        )
+    if hospedaje is None:
+        hospedaje = Hospedaje(
+            id_hospedaje=id_hospedaje,
+            id_proveedor=id_proveedor,
+            nombre=nombre,
+            ciudad=ciudad,
+            direccion=direccion,
+            activo=True,
+            publicado=True,
+        )
+        db.add(hospedaje)
+        db.commit()
+        db.refresh(hospedaje)
+    return hospedaje
+
+
 def sembrar_datos_demo() -> None:
     db = SesionLocal()
     try:
@@ -48,47 +77,41 @@ def sembrar_datos_demo() -> None:
             db.commit()
             db.refresh(proveedor)
 
-        hospedaje = (
-            db.query(Hospedaje)
-            .filter(Hospedaje.nombre == "Hotel del Parque")
-            .first()
+        hospedaje = _obtener_o_crear_hospedaje(
+            db,
+            id_hospedaje=11,
+            id_proveedor=proveedor.id_proveedor,
+            nombre="Hotel del Parque",
+            ciudad="Bucaramanga",
+            direccion="Calle 1 # 2-3",
         )
-        if hospedaje is None:
-            # El id 11 se usa en los ejemplos de la documentación.
-            hospedaje = (
-                db.query(Hospedaje)
-                .filter(Hospedaje.id_hospedaje == 11)
-                .first()
-            )
-        if hospedaje is None:
-            hospedaje = Hospedaje(
-                id_hospedaje=11,
-                id_proveedor=proveedor.id_proveedor,
-                nombre="Hotel del Parque",
-                ciudad="Bucaramanga",
-                direccion="Calle 1 # 2-3",
-                activo=True,
-                publicado=True,
-            )
-            db.add(hospedaje)
-            db.commit()
-            db.refresh(hospedaje)
+        hospedaje_rio = _obtener_o_crear_hospedaje(
+            db,
+            id_hospedaje=12,
+            id_proveedor=proveedor.id_proveedor,
+            nombre="Cabañas del Río",
+            ciudad="Floridablanca",
+            direccion="Km 3 vía al río",
+        )
 
         unidades_demo = [
             {
                 "id_unidad": 51,
+                "id_hospedaje": hospedaje.id_hospedaje,
                 "nombre": "Habitación doble",
                 "capacidad": 2,
                 "precio_noche": 180000,
             },
             {
                 "id_unidad": 52,
+                "id_hospedaje": hospedaje_rio.id_hospedaje,
                 "nombre": "Suite familiar",
                 "capacidad": 4,
                 "precio_noche": 250000,
             },
             {
                 "id_unidad": 53,
+                "id_hospedaje": hospedaje_rio.id_hospedaje,
                 "nombre": "Habitación individual",
                 "capacidad": 1,
                 "precio_noche": 120000,
@@ -104,7 +127,7 @@ def sembrar_datos_demo() -> None:
                 db.add(
                     UnidadHospedaje(
                         id_unidad=datos["id_unidad"],
-                        id_hospedaje=hospedaje.id_hospedaje,
+                        id_hospedaje=datos["id_hospedaje"],
                         nombre=datos["nombre"],
                         capacidad=datos["capacidad"],
                         precio_noche=datos["precio_noche"],
@@ -112,6 +135,11 @@ def sembrar_datos_demo() -> None:
                         publicada=True,
                     )
                 )
+            elif datos["id_unidad"] in (52, 53) and existe.id_hospedaje == 11:
+                # Migra las unidades demo que antes pertenecían al hotel de
+                # Bucaramanga, para que la consulta del ejemplo devuelva solo
+                # la unidad 51.
+                existe.id_hospedaje = datos["id_hospedaje"]
         db.commit()
     except Exception:
         db.rollback()
