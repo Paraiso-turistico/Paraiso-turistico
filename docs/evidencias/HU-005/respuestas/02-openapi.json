@@ -1,0 +1,11 @@
+{
+  "titulo": "Paraíso Turístico",
+  "version": "1.0.0",
+  "rutas": [
+    "/",
+    "/api/v1/admin/proveedores",
+    "/api/v1/auth/login",
+    "/api/v1/reservas/hospedaje",
+    "/health"
+  ]
+}
