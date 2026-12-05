@@ -1,0 +1,13 @@
+{
+  "mensaje": "Inicio de sesión exitoso",
+  "data": {
+    "token": "<token-omitido>",
+    "tipo": "Bearer",
+    "expiraEnSegundos": 3600,
+    "usuario": {
+      "idUsuario": 2,
+      "rol": "ADMINISTRADOR"
+    }
+  },
+  "success": true
+}

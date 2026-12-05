@@ -1,0 +1,13 @@
+{
+  "mensaje": "Listado de proveedores",
+  "data": [
+    {
+      "idProveedor": 1,
+      "nombreComercial": "Hotel del Parque",
+      "documentoTributario": "900123456",
+      "tipoProveedor": "HOSPEDAJE",
+      "estado": "ACTIVO"
+    }
+  ],
+  "success": true
+}
