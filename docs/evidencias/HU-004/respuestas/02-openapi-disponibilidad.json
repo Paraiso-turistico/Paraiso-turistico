@@ -1,0 +1,95 @@
+{
+  "path": "/api/v1/hospedajes/disponibilidad",
+  "get": {
+    "tags": [
+      "Hospedajes"
+    ],
+    "summary": "Consultar disponibilidad de hospedaje",
+    "description": "Busca unidades publicadas y activas con capacidad suficiente para el periodo solicitado. El periodo se maneja como [entrada, salida), por lo que se permite entrar el día en que otro huésped sale. La consulta es de solo lectura y no bloquea recursos.",
+    "operationId": "consultar_disponibilidad_api_v1_hospedajes_disponibilidad_get",
+    "parameters": [
+      {
+        "name": "fechaEntrada",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "date",
+          "description": "Fecha de entrada en formato YYYY-MM-DD",
+          "title": "Fechaentrada"
+        },
+        "description": "Fecha de entrada en formato YYYY-MM-DD"
+      },
+      {
+        "name": "fechaSalida",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "date",
+          "description": "Fecha de salida en formato YYYY-MM-DD",
+          "title": "Fechasalida"
+        },
+        "description": "Fecha de salida en formato YYYY-MM-DD"
+      },
+      {
+        "name": "huespedes",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "description": "Cantidad de huéspedes",
+          "title": "Huespedes"
+        },
+        "description": "Cantidad de huéspedes"
+      },
+      {
+        "name": "ciudad",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Ciudad del hospedaje (opcional)",
+          "title": "Ciudad"
+        },
+        "description": "Ciudad del hospedaje (opcional)"
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Respuesta"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Fechas inválidas, periodo inválido o huéspedes inválidos"
+      },
+      "503": {
+        "description": "Base de datos no disponible"
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "mensaje": "Reserva de hospedaje creada",
+  "data": {
+    "idReserva": "H-1",
+    "estado": "PENDIENTE_DE_PAGO",
+    "noches": 2,
+    "total": 360000,
+    "moneda": "COP",
+    "venceEn": "2026-12-04T20:35:51-05:00"
+  },
+  "success": true
+}

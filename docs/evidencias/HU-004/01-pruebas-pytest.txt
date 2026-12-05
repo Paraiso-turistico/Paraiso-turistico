@@ -1,0 +1,43 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\leidy\OneDrive\Documentos\GitHub\Paraiso-turistico\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\leidy\OneDrive\Documentos\GitHub\Paraiso-turistico
+plugins: anyio-4.16.0
+collecting ... collected 28 items
+
+tests/test_auth.py::test_login_exitoso_contrato PASSED                   [  3%]
+tests/test_auth.py::test_login_contrasena_invalida PASSED                [  7%]
+tests/test_auth.py::test_login_correo_inexistente_no_revela_informacion PASSED [ 10%]
+tests/test_auth.py::test_login_campos_vacios PASSED                      [ 14%]
+tests/test_auth.py::test_token_sirve_para_endpoint_protegido PASSED      [ 17%]
+tests/test_auth.py::test_token_invalido_es_rechazado PASSED              [ 21%]
+tests/test_disponibilidad.py::test_disponibilidad_exitosa_contrato PASSED [ 25%]
+tests/test_disponibilidad.py::test_sin_coincidencias_devuelve_lista_vacia PASSED [ 28%]
+tests/test_disponibilidad.py::test_ciudad_es_case_insensitive PASSED     [ 32%]
+tests/test_disponibilidad.py::test_filtra_por_capacidad PASSED           [ 35%]
+tests/test_disponibilidad.py::test_fecha_con_formato_invalido_devuelve_400 PASSED [ 39%]
+tests/test_disponibilidad.py::test_salida_no_posterior_a_entrada_devuelve_400 PASSED [ 42%]
+tests/test_disponibilidad.py::test_huespedes_no_positivo_devuelve_400 PASSED [ 46%]
+tests/test_disponibilidad.py::test_reserva_vigente_bloquea_la_unidad PASSED [ 50%]
+tests/test_disponibilidad.py::test_entrada_el_dia_de_salida_es_disponible PASSED [ 53%]
+tests/test_disponibilidad.py::test_retencion_vencida_no_bloquea PASSED   [ 57%]
+tests/test_disponibilidad.py::test_unidad_no_publicada_no_aparece PASSED [ 60%]
+tests/test_reserva_hospedaje.py::test_crear_reserva_exitosa PASSED       [ 64%]
+tests/test_reserva_hospedaje.py::test_unidad_no_disponible_por_cruce PASSED [ 67%]
+tests/test_reserva_hospedaje.py::test_entrada_al_salir_de_otra_reserva_es_permitida PASSED [ 71%]
+tests/test_reserva_hospedaje.py::test_huespedes_superan_capacidad PASSED [ 75%]
+tests/test_reserva_hospedaje.py::test_salida_no_posterior_a_entrada PASSED [ 78%]
+tests/test_reserva_hospedaje.py::test_unidad_inexistente PASSED          [ 82%]
+tests/test_reserva_hospedaje.py::test_sin_token_devuelve_401 PASSED      [ 85%]
+tests/test_reserva_hospedaje.py::test_administrador_no_puede_crear_reserva PASSED [ 89%]
+tests/test_reserva_hospedaje.py::test_campo_obligatorio_ausente_devuelve_400 PASSED [ 92%]
+tests/test_reserva_hospedaje.py::test_tipo_incorrecto_devuelve_400 PASSED [ 96%]
+tests/test_reserva_hospedaje.py::test_concurrencia_solo_una_reserva_gana PASSED [100%]
+
+============================== warnings summary ===============================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\leidy\OneDrive\Documentos\GitHub\Paraiso-turistico\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 28 passed, 1 warning in 14.35s ========================

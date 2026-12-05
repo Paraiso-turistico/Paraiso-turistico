@@ -1,0 +1,19 @@
+{
+  "mensaje": "Consulta de disponibilidad exitosa",
+  "data": {
+    "resultados": [
+      {
+        "idUnidad": 51,
+        "idHospedaje": 11,
+        "nombre": "Hotel del Parque",
+        "capacidad": 2,
+        "precioNoche": 180000,
+        "noches": 2,
+        "totalEstimado": 360000,
+        "moneda": "COP"
+      }
+    ],
+    "totalResultados": 1
+  },
+  "success": true
+}
