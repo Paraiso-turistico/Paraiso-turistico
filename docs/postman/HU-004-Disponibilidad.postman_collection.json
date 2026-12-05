@@ -1,0 +1,291 @@
+{
+  "info": {
+    "name": "Paraíso Turístico — HU-004 Disponibilidad",
+    "description": "Consulta de disponibilidad de hospedaje y verificación de cruces con reservas de la HU-005.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "tokenCliente", "value": "" },
+    { "key": "ciudad", "value": "Bucaramanga" },
+    { "key": "fechaEntrada", "value": "2026-11-10" },
+    { "key": "fechaSalida", "value": "2026-11-12" },
+    { "key": "huespedes", "value": "2" }
+  ],
+  "item": [
+    {
+      "name": "HU-004 · Consulta exitosa (Bucaramanga)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const cuerpo = pm.response.json();",
+              "pm.test('Contrato correcto', function () {",
+              "  pm.expect(cuerpo).to.have.all.keys('mensaje', 'data', 'success');",
+              "  pm.expect(cuerpo.mensaje).to.eql('Consulta de disponibilidad exitosa');",
+              "  pm.expect(cuerpo.success).to.eql(true);",
+              "  pm.expect(cuerpo.data).to.have.all.keys('resultados', 'totalResultados');",
+              "});",
+              "pm.test('Devuelve la unidad 51', function () {",
+              "  pm.expect(cuerpo.data.totalResultados).to.eql(1);",
+              "  const unidad = cuerpo.data.resultados[0];",
+              "  pm.expect(unidad.idUnidad).to.eql(51);",
+              "  pm.expect(unidad.nombre).to.eql('Hotel del Parque');",
+              "  pm.expect(unidad.noches).to.eql(2);",
+              "  pm.expect(unidad.totalEstimado).to.eql(360000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/hospedajes/disponibilidad?ciudad={{ciudad}}&fechaEntrada={{fechaEntrada}}&fechaSalida={{fechaSalida}}&huespedes={{huespedes}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "hospedajes", "disponibilidad"],
+          "query": [
+            { "key": "ciudad", "value": "{{ciudad}}" },
+            { "key": "fechaEntrada", "value": "{{fechaEntrada}}" },
+            { "key": "fechaSalida", "value": "{{fechaSalida}}" },
+            { "key": "huespedes", "value": "{{huespedes}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "HU-004 · Sin coincidencias (lista vacía)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const cuerpo = pm.response.json();",
+              "pm.test('Lista vacía sin tratarse como error', function () {",
+              "  pm.expect(cuerpo.success).to.eql(true);",
+              "  pm.expect(cuerpo.data.totalResultados).to.eql(0);",
+              "  pm.expect(cuerpo.data.resultados).to.be.an('array').that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/hospedajes/disponibilidad?ciudad=Medellín&fechaEntrada={{fechaEntrada}}&fechaSalida={{fechaSalida}}&huespedes={{huespedes}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "hospedajes", "disponibilidad"],
+          "query": [
+            { "key": "ciudad", "value": "Medellín" },
+            { "key": "fechaEntrada", "value": "{{fechaEntrada}}" },
+            { "key": "fechaSalida", "value": "{{fechaSalida}}" },
+            { "key": "huespedes", "value": "{{huespedes}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "HU-004 · Filtro por capacidad (Floridablanca)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const cuerpo = pm.response.json();",
+              "pm.test('Solo la suite con capacidad suficiente', function () {",
+              "  pm.expect(cuerpo.data.totalResultados).to.eql(1);",
+              "  pm.expect(cuerpo.data.resultados[0].idUnidad).to.eql(52);",
+              "  pm.expect(cuerpo.data.resultados[0].capacidad).to.eql(4);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/hospedajes/disponibilidad?ciudad=Floridablanca&fechaEntrada={{fechaEntrada}}&fechaSalida={{fechaSalida}}&huespedes={{huespedes}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "hospedajes", "disponibilidad"],
+          "query": [
+            { "key": "ciudad", "value": "Floridablanca" },
+            { "key": "fechaEntrada", "value": "{{fechaEntrada}}" },
+            { "key": "fechaSalida", "value": "{{fechaSalida}}" },
+            { "key": "huespedes", "value": "{{huespedes}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "HU-004 · Fecha con formato inválido (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "const cuerpo = pm.response.json();",
+              "pm.test('Error controlado', function () {",
+              "  pm.expect(cuerpo.success).to.eql(false);",
+              "  pm.expect(cuerpo.data).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/hospedajes/disponibilidad?ciudad=Bucaramanga&fechaEntrada=10-11-2026&fechaSalida=2026-11-12&huespedes=2",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "hospedajes", "disponibilidad"],
+          "query": [
+            { "key": "ciudad", "value": "Bucaramanga" },
+            { "key": "fechaEntrada", "value": "10-11-2026" },
+            { "key": "fechaSalida", "value": "2026-11-12" },
+            { "key": "huespedes", "value": "2" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "HU-004 · Periodo inválido (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "const cuerpo = pm.response.json();",
+              "pm.test('Mensaje exacto', function () {",
+              "  pm.expect(cuerpo.mensaje).to.eql('La salida debe ser posterior a la entrada');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/hospedajes/disponibilidad?ciudad=Bucaramanga&fechaEntrada=2026-11-12&fechaSalida=2026-11-10&huespedes=2",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "hospedajes", "disponibilidad"],
+          "query": [
+            { "key": "ciudad", "value": "Bucaramanga" },
+            { "key": "fechaEntrada", "value": "2026-11-12" },
+            { "key": "fechaSalida", "value": "2026-11-10" },
+            { "key": "huespedes", "value": "2" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "HU-005 · Login cliente (prepara token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const cuerpo = pm.response.json();",
+              "pm.collectionVariables.set('tokenCliente', cuerpo.data.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"leidycamaron19@gmail.com\",\n  \"contrasena\": \"leidy!2026\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "HU-005 · Crear reserva para bloquear la unidad",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenCliente}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idUnidad\": 51,\n  \"fechaEntrada\": \"2027-06-10\",\n  \"fechaSalida\": \"2027-06-12\",\n  \"huespedes\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas/hospedaje",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reservas", "hospedaje"]
+        }
+      }
+    },
+    {
+      "name": "HU-004 · Unidad ocupada ya no aparece",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const cuerpo = pm.response.json();",
+              "pm.test('La consulta excluye la unidad reservada', function () {",
+              "  pm.expect(cuerpo.success).to.eql(true);",
+              "  pm.expect(cuerpo.data.resultados).to.be.an('array').that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/hospedajes/disponibilidad?ciudad=Bucaramanga&fechaEntrada=2027-06-10&fechaSalida=2027-06-12&huespedes=2",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "hospedajes", "disponibilidad"],
+          "query": [
+            { "key": "ciudad", "value": "Bucaramanga" },
+            { "key": "fechaEntrada", "value": "2027-06-10" },
+            { "key": "fechaSalida", "value": "2027-06-12" },
+            { "key": "huespedes", "value": "2" }
+          ]
+        }
+      }
+    }
+  ]
+}

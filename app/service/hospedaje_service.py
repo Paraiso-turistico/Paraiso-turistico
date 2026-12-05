@@ -10,7 +10,13 @@ from app.domain.excepciones import (
     UnidadNoDisponibleError,
     UnidadNoEncontradaError,
 )
-from app.domain.hospedaje import ReservaHospedajeCreate, calcular_noches, validar_periodo
+from app.domain.hospedaje import (
+    ConsultaDisponibilidad,
+    ReservaHospedajeCreate,
+    calcular_noches,
+    validar_entrada_no_pasada,
+    validar_periodo,
+)
 from app.repository.hospedaje_repository import hospedaje_repository
 from app.repository.models import Usuario
 
@@ -21,6 +27,70 @@ VALIDAR_ENTRADA_NO_PASADA = os.getenv("VALIDAR_ENTRADA_NO_PASADA", "false").lowe
 
 
 class HospedajeService:
+    def consultar_disponibilidad(self, filtros: ConsultaDisponibilidad) -> dict:
+        """Devuelve unidades libres para el periodo y número de huéspedes.
+
+        Es una operación de solo lectura: no bloquea recursos ni modifica
+        reservas. Las retenciones vencidas se ignoran al consultar.
+        """
+        try:
+            validar_periodo(filtros.fechaEntrada, filtros.fechaSalida)
+            if VALIDAR_ENTRADA_NO_PASADA:
+                validar_entrada_no_pasada(filtros.fechaEntrada)
+        except ValueError as error:
+            raise PeriodoInvalidoError(str(error)) from error
+
+        noches = calcular_noches(filtros.fechaEntrada, filtros.fechaSalida)
+        ahora_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+
+        db = SesionLocal()
+        try:
+            unidades = hospedaje_repository.listar_unidades_activas(
+                db, filtros.ciudad
+            )
+            ids_unidades = [unidad.id_unidad for unidad in unidades]
+            reservas = hospedaje_repository.listar_reservas_que_bloquean(
+                db,
+                ids_unidades,
+                filtros.fechaEntrada,
+                filtros.fechaSalida,
+                ahora_utc,
+            )
+            unidades_bloqueadas = {reserva.id_unidad for reserva in reservas}
+
+            resultados = []
+            for unidad in unidades:
+                # El dominio filtra capacidad y cruces de reservas.
+                if unidad.capacidad < filtros.huespedes:
+                    continue
+                if unidad.id_unidad in unidades_bloqueadas:
+                    continue
+
+                total_estimado = int(unidad.precio_noche) * noches
+                resultados.append(
+                    {
+                        "idUnidad": unidad.id_unidad,
+                        "idHospedaje": unidad.id_hospedaje,
+                        "nombre": (
+                            unidad.hospedaje.nombre
+                            if unidad.hospedaje is not None
+                            else unidad.nombre
+                        ),
+                        "capacidad": unidad.capacidad,
+                        "precioNoche": int(unidad.precio_noche),
+                        "noches": noches,
+                        "totalEstimado": total_estimado,
+                        "moneda": MONEDA,
+                    }
+                )
+        finally:
+            db.close()
+
+        return {
+            "resultados": resultados,
+            "totalResultados": len(resultados),
+        }
+
     def crear_reserva(
         self, datos: ReservaHospedajeCreate, usuario: Usuario
     ) -> dict:

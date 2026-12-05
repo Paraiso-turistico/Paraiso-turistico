@@ -1,0 +1,19 @@
+{
+  "mensaje": "Consulta de disponibilidad exitosa",
+  "data": {
+    "resultados": [
+      {
+        "idUnidad": 52,
+        "idHospedaje": 12,
+        "nombre": "Cabañas del Río",
+        "capacidad": 4,
+        "precioNoche": 250000,
+        "noches": 2,
+        "totalEstimado": 500000,
+        "moneda": "COP"
+      }
+    ],
+    "totalResultados": 1
+  },
+  "success": true
+}
